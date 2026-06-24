@@ -11,6 +11,7 @@ type Repo interface {
 	GetConversation(ctx context.Context, conversationID string) (*Conversation, error)
 	ListConversations(ctx context.Context, userID int64) ([]Conversation, error)
 	UpdateLastActive(ctx context.Context, conversationID string) error
+	UpdateTitle(ctx context.Context, conversationID, title string) error
 
 	CreateMessage(ctx context.Context, m *Message) (int64, error)
 	UpdateMessage(ctx context.Context, id int64, content, status string, tokenUsage int) error
@@ -54,6 +55,11 @@ func (r *repo) ListConversations(ctx context.Context, userID int64) ([]Conversat
 
 func (r *repo) UpdateLastActive(ctx context.Context, conversationID string) error {
 	_, err := r.conn.ExecCtx(ctx, "UPDATE conversations SET last_active_time = NOW() WHERE conversation_id = $1", conversationID)
+	return err
+}
+
+func (r *repo) UpdateTitle(ctx context.Context, conversationID, title string) error {
+	_, err := r.conn.ExecCtx(ctx, "UPDATE conversations SET title = $1 WHERE conversation_id = $2", title, conversationID)
 	return err
 }
 
