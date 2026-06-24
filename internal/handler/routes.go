@@ -5,8 +5,10 @@ import (
 
 	"github.com/DemoLiang/mclaw/internal/agent"
 	"github.com/DemoLiang/mclaw/internal/auth"
+	"github.com/DemoLiang/mclaw/internal/chat"
 	"github.com/DemoLiang/mclaw/internal/config"
 	"github.com/DemoLiang/mclaw/internal/kb"
+	"github.com/DemoLiang/mclaw/internal/llm"
 	"github.com/DemoLiang/mclaw/internal/middleware"
 	"github.com/DemoLiang/mclaw/internal/user"
 	"github.com/DemoLiang/mclaw/pkg/db"
@@ -22,13 +24,19 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 	authSvc := auth.NewService(ctx.Config, userSvc)
 	authHandler := auth.NewHandler(authSvc)
 
+	llmClient := llm.NewClient(ctx.Config.LLM)
+
 	kbRepo := kb.NewRepo(conn)
-	kbSvc := kb.NewService(kbRepo, userSvc, filestore.NewLocalStore("data/files"), kb.NoOpEmbedder{})
+	kbSvc := kb.NewService(kbRepo, userSvc, filestore.NewLocalStore("data/files"), llmClient)
 	kbHandler := kb.NewHandler(kbSvc)
 
 	agentRepo := agent.NewRepo(conn)
 	agentSvc := agent.NewService(agentRepo, userSvc, kbSvc)
 	agentHandler := agent.NewHandler(agentSvc)
+
+	chatRepo := chat.NewRepo(conn)
+	chatSvc := chat.NewService(chatRepo, agentSvc, kbSvc, llmClient, userSvc)
+	chatHandler := chat.NewHandler(chatSvc)
 
 	server.AddRoutes(
 		[]rest.Route{
@@ -56,6 +64,10 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 		{Method: http.MethodDelete, Path: "/agents/:id", Handler: agentHandler.Delete},
 		{Method: http.MethodPost, Path: "/agents/:id/bind-kbs", Handler: agentHandler.BindKBs},
 		{Method: http.MethodGet, Path: "/agents/:id/kbs", Handler: agentHandler.ListKBBindings},
+		{Method: http.MethodPost, Path: "/conversations", Handler: chatHandler.CreateConversation},
+		{Method: http.MethodGet, Path: "/conversations", Handler: chatHandler.ListConversations},
+		{Method: http.MethodGet, Path: "/conversations/:id/messages", Handler: chatHandler.ListMessages},
+		{Method: http.MethodPost, Path: "/chat/completions", Handler: chatHandler.Chat},
 	}
 
 	server.AddRoutes(
