@@ -5,9 +5,11 @@ import (
 
 	"github.com/DemoLiang/mclaw/internal/auth"
 	"github.com/DemoLiang/mclaw/internal/config"
+	"github.com/DemoLiang/mclaw/internal/kb"
 	"github.com/DemoLiang/mclaw/internal/middleware"
 	"github.com/DemoLiang/mclaw/internal/user"
 	"github.com/DemoLiang/mclaw/pkg/db"
+	"github.com/DemoLiang/mclaw/pkg/filestore"
 	"github.com/zeromicro/go-zero/rest"
 )
 
@@ -19,6 +21,10 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 	authSvc := auth.NewService(ctx.Config, userSvc)
 	authHandler := auth.NewHandler(authSvc)
 
+	kbRepo := kb.NewRepo(conn)
+	kbSvc := kb.NewService(kbRepo, userSvc, filestore.NewLocalStore("data/files"), kb.NoOpEmbedder{})
+	kbHandler := kb.NewHandler(kbSvc)
+
 	server.AddRoutes(
 		[]rest.Route{
 			{Method: http.MethodGet, Path: "/auth/login", Handler: authHandler.LoginURL},
@@ -27,12 +33,23 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 		},
 	)
 
+	protectedRoutes := []rest.Route{
+		{Method: http.MethodGet, Path: "/auth/me", Handler: authHandler.Me},
+		{Method: http.MethodGet, Path: "/users", Handler: user.NewHandler(userSvc).List},
+		{Method: http.MethodGet, Path: "/workspaces", Handler: user.NewHandler(userSvc).ListWorkspaces},
+		{Method: http.MethodPost, Path: "/kbs", Handler: kbHandler.Create},
+		{Method: http.MethodGet, Path: "/kbs", Handler: kbHandler.List},
+		{Method: http.MethodGet, Path: "/kbs/:id", Handler: kbHandler.Get},
+		{Method: http.MethodDelete, Path: "/kbs/:id", Handler: kbHandler.Delete},
+		{Method: http.MethodPost, Path: "/kbs/:id/acls", Handler: kbHandler.SetACL},
+		{Method: http.MethodPost, Path: "/kbs/:id/documents", Handler: kbHandler.UploadDocument},
+		{Method: http.MethodPost, Path: "/kbs/:id/search", Handler: kbHandler.Search},
+	}
+
 	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{middleware.JWTAuth(ctx.Config.Auth.JWTSecret)},
-			rest.Route{Method: http.MethodGet, Path: "/auth/me", Handler: authHandler.Me},
-			rest.Route{Method: http.MethodGet, Path: "/users", Handler: user.NewHandler(userSvc).List},
-			rest.Route{Method: http.MethodGet, Path: "/workspaces", Handler: user.NewHandler(userSvc).ListWorkspaces},
+			protectedRoutes...,
 		),
 	)
 }
