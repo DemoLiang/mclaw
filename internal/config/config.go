@@ -19,8 +19,16 @@ type Config struct {
 	DB struct {
 		DataSource string
 	}
+	LLM LLMConfig
 }
 
+type LLMConfig struct {
+	BaseURL        string
+	APIKey         string
+	ChatModel      string
+	EmbeddingModel string
+	TimeoutSec     int
+}
 type OAuthProviderConfig struct {
 	Name          string
 	Type          string // wecom
