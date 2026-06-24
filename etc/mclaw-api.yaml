@@ -1,0 +1,24 @@
+Name: mclaw-api
+Host: 0.0.0.0
+Port: 8080
+MaxBytes: 10485760
+Timeout: 30000
+
+Auth:
+  JWTSecret: "change-me-in-production-at-least-32-characters"
+  AccessExpireSec: 86400
+  RefreshExpireSec: 604800
+  Providers:
+    - Name: wecom
+      Type: wecom
+      CorpID: "${WECOM_CORP_ID}"
+      AgentID: "${WECOM_AGENT_ID}"
+      Secret: "${WECOM_SECRET}"
+      RedirectURL: "http://localhost:8080/auth/callback?provider=wecom"
+      AuthURL: "https://open.weixin.qq.com/connect/oauth2/authorize"
+      TokenURL: "https://qyapi.weixin.qq.com/cgi-bin/gettoken"
+      UserInfoURL: "https://qyapi.weixin.qq.com/cgi-bin/user/getuserinfo"
+      DepartmentURL: "https://qyapi.weixin.qq.com/cgi-bin/department/list"
+
+DB:
+  DataSource: "postgres://${DB_USER:mclaw}:${DB_PASSWORD:mclaw}@${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:mclaw}?sslmode=disable"
