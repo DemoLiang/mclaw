@@ -18,7 +18,6 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 	userSvc := user.NewService(userRepo)
 	authSvc := auth.NewService(ctx.Config, userSvc)
 	authHandler := auth.NewHandler(authSvc)
-	userHandler := user.NewHandler(userSvc)
 
 	server.AddRoutes(
 		[]rest.Route{
@@ -28,15 +27,12 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 		},
 	)
 
-	protectedRoutes := []rest.Route{
-		{Method: http.MethodGet, Path: "/auth/me", Handler: authHandler.Me},
-		{Method: http.MethodGet, Path: "/users", Handler: userHandler.List},
-		{Method: http.MethodGet, Path: "/workspaces", Handler: userHandler.ListWorkspaces},
-	}
 	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{middleware.JWTAuth(ctx.Config.Auth.JWTSecret)},
-			protectedRoutes...,
+			rest.Route{Method: http.MethodGet, Path: "/auth/me", Handler: authHandler.Me},
+			rest.Route{Method: http.MethodGet, Path: "/users", Handler: user.NewHandler(userSvc).List},
+			rest.Route{Method: http.MethodGet, Path: "/workspaces", Handler: user.NewHandler(userSvc).ListWorkspaces},
 		),
 	)
 }
