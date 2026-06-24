@@ -4,6 +4,10 @@ import (
 	"github.com/zeromicro/go-zero/rest"
 )
 
+type contextKey string
+
+const UserIDKey contextKey = "userId"
+
 type Config struct {
 	rest.RestConf
 	Auth struct {
