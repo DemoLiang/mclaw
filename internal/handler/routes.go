@@ -3,6 +3,7 @@ package handler
 import (
 	"net/http"
 
+	"github.com/DemoLiang/mclaw/internal/agent"
 	"github.com/DemoLiang/mclaw/internal/auth"
 	"github.com/DemoLiang/mclaw/internal/config"
 	"github.com/DemoLiang/mclaw/internal/kb"
@@ -25,6 +26,10 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 	kbSvc := kb.NewService(kbRepo, userSvc, filestore.NewLocalStore("data/files"), kb.NoOpEmbedder{})
 	kbHandler := kb.NewHandler(kbSvc)
 
+	agentRepo := agent.NewRepo(conn)
+	agentSvc := agent.NewService(agentRepo, userSvc, kbSvc)
+	agentHandler := agent.NewHandler(agentSvc)
+
 	server.AddRoutes(
 		[]rest.Route{
 			{Method: http.MethodGet, Path: "/auth/login", Handler: authHandler.LoginURL},
@@ -44,6 +49,13 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 		{Method: http.MethodPost, Path: "/kbs/:id/acls", Handler: kbHandler.SetACL},
 		{Method: http.MethodPost, Path: "/kbs/:id/documents", Handler: kbHandler.UploadDocument},
 		{Method: http.MethodPost, Path: "/kbs/:id/search", Handler: kbHandler.Search},
+		{Method: http.MethodPost, Path: "/agents", Handler: agentHandler.Create},
+		{Method: http.MethodGet, Path: "/agents", Handler: agentHandler.List},
+		{Method: http.MethodGet, Path: "/agents/:id", Handler: agentHandler.Get},
+		{Method: http.MethodPut, Path: "/agents/:id", Handler: agentHandler.Update},
+		{Method: http.MethodDelete, Path: "/agents/:id", Handler: agentHandler.Delete},
+		{Method: http.MethodPost, Path: "/agents/:id/bind-kbs", Handler: agentHandler.BindKBs},
+		{Method: http.MethodGet, Path: "/agents/:id/kbs", Handler: agentHandler.ListKBBindings},
 	}
 
 	server.AddRoutes(
