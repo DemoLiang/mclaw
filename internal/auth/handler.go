@@ -10,6 +10,7 @@ import (
 type CallbackReq struct {
 	Provider string `form:"provider"`
 	Code     string `form:"code"`
+	State    string `form:"state"`
 }
 
 type RefreshReq struct {
@@ -26,12 +27,12 @@ func NewHandler(svc Service) *Handler {
 
 func (h *Handler) LoginURL(w http.ResponseWriter, r *http.Request) {
 	provider := r.URL.Query().Get("provider")
-	url, _, err := h.svc.GetLoginURL(r.Context(), provider)
+	url, state, err := h.svc.GetLoginURL(r.Context(), provider)
 	if err != nil {
 		httpx.Error(w, err)
 		return
 	}
-	httpx.OkJson(w, map[string]string{"url": url})
+	httpx.OkJson(w, map[string]string{"url": url, "state": state})
 }
 
 func (h *Handler) Callback(w http.ResponseWriter, r *http.Request) {
@@ -40,7 +41,7 @@ func (h *Handler) Callback(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, err)
 		return
 	}
-	result, err := h.svc.HandleCallback(r.Context(), req.Provider, req.Code)
+	result, err := h.svc.HandleCallback(r.Context(), req.Provider, req.Code, req.State)
 	if err != nil {
 		httpx.Error(w, err)
 		return

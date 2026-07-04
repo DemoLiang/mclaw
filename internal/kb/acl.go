@@ -22,6 +22,12 @@ func (c *ACLChecker) CanReadKB(ctx context.Context, u *user.User, kb *KnowledgeB
 	if kb.OwnerType == "user" && kb.OwnerID == u.ID {
 		return true
 	}
+	if kb.OwnerType == "workspace" && c.isMember(ctx, u.ID, fmt.Sprintf("%d", kb.OwnerID)) {
+		return true
+	}
+	if kb.OwnerType == "department" && c.isMember(ctx, u.ID, fmt.Sprintf("%d", kb.OwnerID)) {
+		return true
+	}
 	for _, acl := range acls {
 		if acl.Permission != "read" && acl.Permission != "write" && acl.Permission != "admin" {
 			continue
@@ -53,6 +59,12 @@ func (c *ACLChecker) CanWriteKB(ctx context.Context, u *user.User, kb *Knowledge
 		return true
 	}
 	if kb.OwnerType == "user" && kb.OwnerID == u.ID {
+		return true
+	}
+	if kb.OwnerType == "workspace" && c.isMember(ctx, u.ID, fmt.Sprintf("%d", kb.OwnerID)) {
+		return true
+	}
+	if kb.OwnerType == "department" && c.isMember(ctx, u.ID, fmt.Sprintf("%d", kb.OwnerID)) {
 		return true
 	}
 	for _, acl := range acls {

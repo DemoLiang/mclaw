@@ -1,0 +1,29 @@
+# Binaries
+mclaw.exe
+*.exe
+
+# Go
+/vendor/
+
+# Frontend
+web/admin/node_modules/
+web/admin/dist/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local env
+.env
+.env.local
+
+# Data
+data/
+
+# Claude
+.claude/

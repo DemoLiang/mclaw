@@ -3,44 +3,44 @@ package kb
 import "time"
 
 type KnowledgeBase struct {
-	ID             int64     `db:"id"`
-	Name           string    `db:"name"`
-	Description    string    `db:"description"`
-	OwnerType      string    `db:"owner_type"`
-	OwnerID        int64     `db:"owner_id"`
-	WorkspaceID    int64     `db:"workspace_id"`
-	EmbeddingModel string    `db:"embedding_model"`
-	Status         string    `db:"status"`
-	CreatedAt      time.Time `db:"created_at"`
-	UpdatedAt      time.Time `db:"updated_at"`
+	ID             int64     `db:"id" json:"id"`
+	Name           string    `db:"name" json:"name"`
+	Description    string    `db:"description" json:"description"`
+	OwnerType      string    `db:"owner_type" json:"ownerType"`
+	OwnerID        int64     `db:"owner_id" json:"ownerId"`
+	WorkspaceID    int64     `db:"workspace_id" json:"workspaceId"`
+	EmbeddingModel string    `db:"embedding_model" json:"embeddingModel"`
+	Status         string    `db:"status" json:"status"`
+	CreatedAt      time.Time `db:"created_at" json:"createdAt"`
+	UpdatedAt      time.Time `db:"updated_at" json:"updatedAt"`
 }
 
 type KBACL struct {
-	ID          int64     `db:"id"`
-	KBID        int64     `db:"kb_id"`
-	SubjectType string    `db:"subject_type"`
-	SubjectID   string    `db:"subject_id"`
-	Permission  string    `db:"permission"`
-	CreatedAt   time.Time `db:"created_at"`
+	ID          int64     `db:"id" json:"id"`
+	KBID        int64     `db:"kb_id" json:"kbId"`
+	SubjectType string    `db:"subject_type" json:"subjectType"`
+	SubjectID   string    `db:"subject_id" json:"subjectId"`
+	Permission  string    `db:"permission" json:"permission"`
+	CreatedAt   time.Time `db:"created_at" json:"createdAt"`
 }
 
 type Document struct {
-	ID         int64     `db:"id"`
-	KBID       int64     `db:"kb_id"`
-	Filename   string    `db:"filename"`
-	FilePath   string    `db:"file_path"`
-	Status     string    `db:"status"`
-	TokenCount int       `db:"token_count"`
-	CreatedAt  time.Time `db:"created_at"`
-	UpdatedAt  time.Time `db:"updated_at"`
+	ID         int64     `db:"id" json:"id"`
+	KBID       int64     `db:"kb_id" json:"kbId"`
+	Filename   string    `db:"filename" json:"filename"`
+	FilePath   string    `db:"file_path" json:"filePath"`
+	Status     string    `db:"status" json:"status"`
+	TokenCount int       `db:"token_count" json:"tokenCount"`
+	CreatedAt  time.Time `db:"created_at" json:"createdAt"`
+	UpdatedAt  time.Time `db:"updated_at" json:"updatedAt"`
 }
 
 type Chunk struct {
-	ID         int64          `db:"id"`
-	DocumentID int64          `db:"document_id"`
-	KBID       int64          `db:"kb_id"`
-	Content    string         `db:"content"`
-	Embedding  interface{}    `db:"embedding"`
-	Metadata   map[string]any `db:"metadata"`
-	CreatedAt  time.Time      `db:"created_at"`
+	ID         int64          `db:"id" json:"id"`
+	DocumentID int64          `db:"document_id" json:"documentId"`
+	KBID       int64          `db:"kb_id" json:"kbId"`
+	Content    string         `db:"content" json:"content"`
+	Embedding  interface{}    `db:"embedding" json:"embedding,omitempty"`
+	Metadata   map[string]any `db:"metadata" json:"metadata,omitempty"`
+	CreatedAt  time.Time      `db:"created_at" json:"createdAt"`
 }

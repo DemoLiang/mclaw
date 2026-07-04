@@ -49,12 +49,10 @@ func (s *service) CreateConversation(ctx context.Context, userID, agentID int64)
 		WorkspaceID:    a.WorkspaceID,
 		Title:          "New Chat",
 	}
-	id, err := s.repo.CreateConversation(ctx, conv)
-	if err != nil {
+	if _, err := s.repo.CreateConversation(ctx, conv); err != nil {
 		return nil, err
 	}
-	conv.ID = id
-	return conv, nil
+	return s.repo.GetConversation(ctx, conv.ConversationID)
 }
 
 func (s *service) ListConversations(ctx context.Context, userID int64) ([]Conversation, error) {

@@ -10,6 +10,7 @@ type Repo interface {
 	CreateUser(ctx context.Context, u *User) (int64, error)
 	GetUserBySource(ctx context.Context, source, sourceUserID string) (*User, error)
 	GetUserByID(ctx context.Context, id int64) (*User, error)
+	UpdateUser(ctx context.Context, u *User) error
 	ListUsers(ctx context.Context) ([]User, error)
 	CreateWorkspace(ctx context.Context, w *Workspace) (int64, error)
 	GetWorkspaceBySourceDept(ctx context.Context, sourceDeptID string) (*Workspace, error)
@@ -54,6 +55,12 @@ func (r *repo) GetUserByID(ctx context.Context, id int64) (*User, error) {
 		return nil, err
 	}
 	return &u, nil
+}
+
+func (r *repo) UpdateUser(ctx context.Context, u *User) error {
+	query := `UPDATE users SET nickname = $1, avatar = $2, email = $3, phone = $4, updated_at = NOW() WHERE id = $5`
+	_, err := r.conn.ExecCtx(ctx, query, u.Nickname, u.Avatar, u.Email, u.Phone, u.ID)
+	return err
 }
 
 func (r *repo) ListUsers(ctx context.Context) ([]User, error) {

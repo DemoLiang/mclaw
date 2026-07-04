@@ -6,6 +6,7 @@ import (
 
 	"github.com/DemoLiang/mclaw/internal/config"
 	"github.com/zeromicro/go-zero/rest/httpx"
+	"github.com/zeromicro/go-zero/rest/pathvar"
 )
 
 type Handler struct {
@@ -72,7 +73,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	agentID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	agentID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	a, err := h.svc.Get(r.Context(), userID, agentID)
 	if err != nil {
 		httpx.Error(w, err)
@@ -83,7 +84,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	id, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	id, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	var req UpdateAgentReq
 	if err := httpx.Parse(r, &req); err != nil {
 		httpx.Error(w, err)
@@ -106,7 +107,7 @@ func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	agentID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	agentID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	if err := h.svc.Delete(r.Context(), userID, agentID); err != nil {
 		httpx.Error(w, err)
 		return
@@ -116,7 +117,7 @@ func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) BindKBs(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	agentID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	agentID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	var req BindKBsReq
 	if err := httpx.Parse(r, &req); err != nil {
 		httpx.Error(w, err)
@@ -131,7 +132,7 @@ func (h *Handler) BindKBs(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) ListKBBindings(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	agentID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	agentID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	ids, err := h.svc.GetKBBindings(r.Context(), userID, agentID)
 	if err != nil {
 		httpx.Error(w, err)

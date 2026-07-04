@@ -6,6 +6,7 @@ import (
 
 	"github.com/DemoLiang/mclaw/internal/config"
 	"github.com/zeromicro/go-zero/rest/httpx"
+	"github.com/zeromicro/go-zero/rest/pathvar"
 )
 
 type Handler struct {
@@ -66,7 +67,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	kbID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	kbID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	kb, err := h.svc.GetKB(r.Context(), userID, kbID)
 	if err != nil {
 		httpx.Error(w, err)
@@ -77,7 +78,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	kbID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	kbID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	if err := h.svc.DeleteKB(r.Context(), userID, kbID); err != nil {
 		httpx.Error(w, err)
 		return
@@ -87,7 +88,7 @@ func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) SetACL(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	kbID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	kbID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	var req SetACLReq
 	if err := httpx.Parse(r, &req); err != nil {
 		httpx.Error(w, err)
@@ -102,7 +103,7 @@ func (h *Handler) SetACL(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) UploadDocument(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	kbID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	kbID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 
 	file, header, err := r.FormFile("file")
 	if err != nil {
@@ -118,9 +119,20 @@ func (h *Handler) UploadDocument(w http.ResponseWriter, r *http.Request) {
 	httpx.OkJson(w, map[string]string{"status": "processing"})
 }
 
+func (h *Handler) ListDocuments(w http.ResponseWriter, r *http.Request) {
+	userID := r.Context().Value(config.UserIDKey).(int64)
+	kbID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
+	docs, err := h.svc.ListDocuments(r.Context(), userID, kbID)
+	if err != nil {
+		httpx.Error(w, err)
+		return
+	}
+	httpx.OkJson(w, docs)
+}
+
 func (h *Handler) Search(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	kbID, _ := strconv.ParseInt(r.PathValue("id"), 10, 64)
+	kbID, _ := strconv.ParseInt(pathvar.Vars(r)["id"], 10, 64)
 	var req SearchReq
 	if err := httpx.Parse(r, &req); err != nil {
 		httpx.Error(w, err)

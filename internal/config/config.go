@@ -39,6 +39,7 @@ type OAuthProviderConfig struct {
 	AuthURL       string
 	TokenURL      string
 	UserInfoURL   string
+	UserDetailURL string
 	DepartmentURL string
 }
 

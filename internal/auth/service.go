@@ -2,6 +2,10 @@ package auth
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"sync"
+	"time"
 
 	"github.com/DemoLiang/mclaw/internal/config"
 	"github.com/DemoLiang/mclaw/internal/user"
@@ -11,7 +15,7 @@ import (
 
 type Service interface {
 	GetLoginURL(ctx context.Context, provider string) (string, string, error)
-	HandleCallback(ctx context.Context, provider, code string) (*LoginResult, error)
+	HandleCallback(ctx context.Context, provider, code, state string) (*LoginResult, error)
 	Refresh(ctx context.Context, refreshToken string) (*TokenPair, error)
 	Me(ctx context.Context, userID int64) (*user.User, error)
 }
@@ -31,6 +35,8 @@ type service struct {
 	cfg       config.Config
 	providers map[string]Provider
 	userSvc   user.Service
+	stateMu   sync.Mutex
+	states    map[string]time.Time
 }
 
 func NewService(cfg config.Config, userSvc user.Service) Service {
@@ -45,6 +51,7 @@ func NewService(cfg config.Config, userSvc user.Service) Service {
 		cfg:       cfg,
 		providers: providers,
 		userSvc:   userSvc,
+		states:    make(map[string]time.Time),
 	}
 }
 
@@ -53,14 +60,21 @@ func (s *service) GetLoginURL(ctx context.Context, provider string) (string, str
 	if !ok {
 		return "", "", errors.New("err.auth.provider_not_found", "provider not found")
 	}
-	state := "random-state"
+	state := randomState()
+	s.stateMu.Lock()
+	s.cleanupStates()
+	s.states[state] = time.Now().Add(5 * time.Minute)
+	s.stateMu.Unlock()
 	return p.BuildAuthURL(state), state, nil
 }
 
-func (s *service) HandleCallback(ctx context.Context, provider, code string) (*LoginResult, error) {
+func (s *service) HandleCallback(ctx context.Context, provider, code, state string) (*LoginResult, error) {
 	p, ok := s.providers[provider]
 	if !ok {
 		return nil, errors.New("err.auth.provider_not_found", "provider not found")
+	}
+	if !s.verifyState(state) {
+		return nil, errors.New("err.auth.invalid_state", "invalid state")
 	}
 	oauthInfo, err := p.ExchangeCode(ctx, code)
 	if err != nil {
@@ -119,4 +133,30 @@ func (s *service) Refresh(ctx context.Context, refreshToken string) (*TokenPair,
 
 func (s *service) Me(ctx context.Context, userID int64) (*user.User, error) {
 	return s.userSvc.GetUser(ctx, userID)
+}
+
+func (s *service) verifyState(state string) bool {
+	s.stateMu.Lock()
+	defer s.stateMu.Unlock()
+	exp, ok := s.states[state]
+	if !ok {
+		return false
+	}
+	delete(s.states, state)
+	return time.Now().Before(exp)
+}
+
+func (s *service) cleanupStates() {
+	now := time.Now()
+	for st, exp := range s.states {
+		if now.After(exp) {
+			delete(s.states, st)
+		}
+	}
+}
+
+func randomState() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
 }

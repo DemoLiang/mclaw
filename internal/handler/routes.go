@@ -48,14 +48,17 @@ func RegisterHandlers(server *rest.Server, ctx *config.ServiceContext) {
 
 	protectedRoutes := []rest.Route{
 		{Method: http.MethodGet, Path: "/auth/me", Handler: authHandler.Me},
-		{Method: http.MethodGet, Path: "/users", Handler: user.NewHandler(userSvc).List},
+		{Method: http.MethodPost, Path: "/workspaces", Handler: user.NewHandler(userSvc).CreateWorkspace},
+		{Method: http.MethodPost, Path: "/workspaces/:id/members", Handler: user.NewHandler(userSvc).AddMember},
 		{Method: http.MethodGet, Path: "/workspaces", Handler: user.NewHandler(userSvc).ListWorkspaces},
+		{Method: http.MethodGet, Path: "/users", Handler: user.NewHandler(userSvc).List},
 		{Method: http.MethodPost, Path: "/kbs", Handler: kbHandler.Create},
 		{Method: http.MethodGet, Path: "/kbs", Handler: kbHandler.List},
 		{Method: http.MethodGet, Path: "/kbs/:id", Handler: kbHandler.Get},
 		{Method: http.MethodDelete, Path: "/kbs/:id", Handler: kbHandler.Delete},
 		{Method: http.MethodPost, Path: "/kbs/:id/acls", Handler: kbHandler.SetACL},
 		{Method: http.MethodPost, Path: "/kbs/:id/documents", Handler: kbHandler.UploadDocument},
+		{Method: http.MethodGet, Path: "/kbs/:id/documents", Handler: kbHandler.ListDocuments},
 		{Method: http.MethodPost, Path: "/kbs/:id/search", Handler: kbHandler.Search},
 		{Method: http.MethodPost, Path: "/agents", Handler: agentHandler.Create},
 		{Method: http.MethodGet, Path: "/agents", Handler: agentHandler.List},

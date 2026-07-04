@@ -6,6 +6,7 @@ import (
 
 	"github.com/DemoLiang/mclaw/internal/config"
 	"github.com/zeromicro/go-zero/rest/httpx"
+	"github.com/zeromicro/go-zero/rest/pathvar"
 )
 
 type Handler struct {
@@ -52,7 +53,7 @@ func (h *Handler) ListConversations(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) ListMessages(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(config.UserIDKey).(int64)
-	convID := r.PathValue("id")
+	convID := pathvar.Vars(r)["id"]
 	msgs, err := h.svc.ListMessages(r.Context(), userID, convID)
 	if err != nil {
 		httpx.Error(w, err)

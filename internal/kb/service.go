@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/DemoLiang/mclaw/internal/user"
@@ -19,6 +20,7 @@ type Service interface {
 	DeleteKB(ctx context.Context, userID int64, kbID int64) error
 	SetACL(ctx context.Context, userID int64, kbID int64, acls []ACLReq) error
 	UploadDocument(ctx context.Context, userID int64, kbID int64, filename string, reader io.Reader) error
+	ListDocuments(ctx context.Context, userID int64, kbID int64) ([]Document, error)
 	Search(ctx context.Context, userID int64, kbID int64, query string, topK int) ([]Chunk, error)
 }
 
@@ -161,6 +163,10 @@ func (s *service) UploadDocument(ctx context.Context, userID int64, kbID int64, 
 		return errors.New("err.kb.forbidden", "no permission")
 	}
 
+	if !isAllowedFile(filename) {
+		return errors.New("err.kb.invalid_file", "file type not allowed")
+	}
+
 	relativePath := fmt.Sprintf("kb/%d/%d-%s", kbID, time.Now().Unix(), filepath.Base(filename))
 	fullPath, err := s.store.Save(relativePath, reader)
 	if err != nil {
@@ -179,6 +185,22 @@ func (s *service) UploadDocument(ctx context.Context, userID int64, kbID int64, 
 
 	go s.processDocument(context.Background(), kbID, docID, fullPath)
 	return nil
+}
+
+func isAllowedFile(name string) bool {
+	ext := strings.ToLower(filepath.Ext(name))
+	switch ext {
+	case ".txt", ".pdf", ".doc", ".docx", ".md", ".html", ".htm":
+		return true
+	}
+	return false
+}
+
+func (s *service) ListDocuments(ctx context.Context, userID int64, kbID int64) ([]Document, error) {
+	if _, err := s.GetKB(ctx, userID, kbID); err != nil {
+		return nil, err
+	}
+	return s.repo.ListDocumentsByKB(ctx, kbID)
 }
 
 func (s *service) processDocument(ctx context.Context, kbID, docID int64, path string) {

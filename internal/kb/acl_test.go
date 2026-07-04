@@ -12,6 +12,10 @@ type mockUserService struct{}
 func (m *mockUserService) CreateOrUpdateUser(ctx context.Context, u *user.User) (*user.User, error) { return nil, nil }
 func (m *mockUserService) GetUser(ctx context.Context, id int64) (*user.User, error)             { return nil, nil }
 func (m *mockUserService) ListUsers(ctx context.Context) ([]user.User, error)                     { return nil, nil }
+func (m *mockUserService) CreateWorkspace(ctx context.Context, userID int64, name, slug, wsType string) (*user.Workspace, error) {
+	return nil, nil
+}
+func (m *mockUserService) UpdateUser(ctx context.Context, u *user.User) error { return nil }
 func (m *mockUserService) SyncWorkspace(ctx context.Context, userID int64, dept user.DeptInfo) (*user.Workspace, error) {
 	return nil, nil
 }
@@ -35,7 +39,8 @@ func TestCanReadKB(t *testing.T) {
 	}
 
 	acls2 := []KBACL{{KBID: 1, SubjectType: "user", SubjectID: "2", Permission: "read"}}
-	if checker.CanReadKB(ctx, u, kb, acls2) {
+	kb2 := &KnowledgeBase{ID: 1, OwnerType: "user", OwnerID: 2, WorkspaceID: 10}
+	if checker.CanReadKB(ctx, u, kb2, acls2) {
 		t.Fatal("expected cannot read")
 	}
 }

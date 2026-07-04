@@ -18,14 +18,15 @@ Auth:
       AuthURL: "https://open.weixin.qq.com/connect/oauth2/authorize"
       TokenURL: "https://qyapi.weixin.qq.com/cgi-bin/gettoken"
       UserInfoURL: "https://qyapi.weixin.qq.com/cgi-bin/user/getuserinfo"
+      UserDetailURL: "https://qyapi.weixin.qq.com/cgi-bin/user/get"
       DepartmentURL: "https://qyapi.weixin.qq.com/cgi-bin/department/list"
 
 DB:
-  DataSource: "postgres://${DB_USER:mclaw}:${DB_PASSWORD:mclaw}@${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:mclaw}?sslmode=disable"
+  DataSource: "postgres://mclaw:mclaw@localhost:5432/mclaw?sslmode=disable"
 
 LLM:
-  BaseURL: "${LLM_BASE_URL:https://api.openai.com/v1}"
-  APIKey: "${LLM_API_KEY:}"
-  ChatModel: "${LLM_CHAT_MODEL:gpt-3.5-turbo}"
-  EmbeddingModel: "${LLM_EMBEDDING_MODEL:text-embedding-3-small}"
+  BaseURL: "https://api.openai.com/v1"
+  APIKey: "${LLM_API_KEY}"
+  ChatModel: "gpt-3.5-turbo"
+  EmbeddingModel: "text-embedding-3-small"
   TimeoutSec: 60
